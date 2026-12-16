@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ratulmehta.com design tokens (light only). See docs/PHASE1_SPEC.md §B. */
+@theme {
+  /* Colours */
+  --color-paper: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-surface-sunk: #efede7;
+  --color-studio: #dcdcda;
+  --color-ink: #141310;
+  --color-ink-soft: #6b675f;
+  /* ink-ghost: lightest warm grey that clears 4.6:1 on paper (5.04) AND
+     surface-sunk (4.65); 5.45 on surface. Safe for small text. */
+  --color-ink-ghost: #6e6961;
+  /* ink-faint: decorative grey for LARGE display text only (≥24px, or ≥19px
+     bold): 3.21:1 on paper, 3.5:1 on surface. Never use below 24px. */
+  --color-ink-faint: #8e8981;
+  --color-line: rgb(20 19 16 / 10%);
+  --color-line-strong: rgb(20 19 16 / 18%);
+  --color-kurta: #b8145f;
+  --color-kurta-soft: #f7e3ec;
+  /* pitch darkened from #2E7D4F: 5.06:1 on pitch-soft, 5.54 on paper,
+     white on pitch 6.0. */
+  --color-pitch: #27704a;
+  --color-pitch-soft: #e2efe6;
+  --color-signal: #e7a12e;
+  --color-signal-soft: #fbf0dc;
+  --color-focus: #2f5bea;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Fonts (CSS variables injected by next/font in app/layout.tsx) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+
+  /* Ambient keyframes (use as animate-marquee / animate-float / animate-orbit) */
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-orbit: orbit 18s linear infinite;
+  /* Non-hiding entrance: transform only, opacity stays 1 (safe for LCP/no-JS). */
+  --animate-rise: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes rise {
+    from {
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -6px, 0);
+    }
+  }
+
+  @keyframes orbit {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* clears the sticky nav for #anchors */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-kurta-soft);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Pause CSS marquees on hover / focus / toggle. Deliberately UNLAYERED: unlayered
+   styles beat every @layer, so the `animation` shorthand from the animate-marquee
+   utility (utilities layer) can't reset animation-play-state back to running. */
+[data-marquee]:hover [data-marquee-track],
+[data-marquee]:focus-within [data-marquee-track],
+[data-marquee][data-paused="true"] [data-marquee-track] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
