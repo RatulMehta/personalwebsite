@@ -31,8 +31,8 @@ const WALK_SPEED = 70; // px/s, patrol + short click-to-walk
 const RUN_SPEED = 190; // px/s, click-to-walk farther than RUN_THRESHOLD
 const RUN_THRESHOLD = 300; // px
 const DIALOGUE_W = 400;
-/** Ratul supplies public/resume.pdf. */
-const RESUME_HREF = "/resume.pdf";
+/** Ratul's résumé: public/Ratul_Mehta_Resume.pdf. */
+const RESUME_HREF = "/Ratul_Mehta_Resume.pdf";
 
 /* ------------------------------------------------------------ reduced motion (hydration-safe) */
 

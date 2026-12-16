@@ -15,8 +15,8 @@ const links: NavLink[] = [
   { label: "projects", href: "/projects-portfolio" },
   { label: "tools", href: "/#tools" },
   { label: "journey", href: "/#journey" },
-  // Ratul drops the file at public/resume.pdf.
-  { label: "résumé ↗", href: "/resume.pdf", external: true, ariaLabel: "résumé (PDF, opens in a new tab)" },
+  // Ratul's résumé lives at public/Ratul_Mehta_Resume.pdf.
+  { label: "résumé ↗", href: "/Ratul_Mehta_Resume.pdf", external: true, ariaLabel: "résumé (PDF, opens in a new tab)" },
 ];
 
 function Wordmark() {
