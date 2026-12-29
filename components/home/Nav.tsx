@@ -12,8 +12,8 @@ type NavLink = { label: string; href: string; external?: boolean; ariaLabel?: st
 
 const links: NavLink[] = [
   { label: "work", href: "/#work" },
-  { label: "projects", href: "/projects-portfolio" },
-  { label: "tools", href: "/#tools" },
+  { label: "shipped products", href: "/projects-portfolio" },
+  { label: "ai builds", href: "/tools" },
   { label: "journey", href: "/#journey" },
   // Ratul's résumé lives at public/Ratul_Mehta_Resume.pdf.
   { label: "résumé ↗", href: "/Ratul_Mehta_Resume.pdf", external: true, ariaLabel: "résumé (PDF, opens in a new tab)" },

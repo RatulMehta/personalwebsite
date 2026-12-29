@@ -23,6 +23,7 @@ Rebuild/redeploy after editing.
 
 ## AI tools Ratul has built
 - **Demo video editing with Claude over MCP**: connects Claude to a desktop video editor through an MCP connection to cut, caption and polish demo videos — product walkthroughs, design-iteration reels and sales/marketing demos — without hand-editing timelines.
+- **MultiCam Phone Studio (open-source, MIT):** turns spare iPhones (iOS 15+, tested on iPhone 6s, 7, and 13) into a synchronized multi-camera studio rig controlled from a Mac dashboard or an optional AB Shutter 3 Bluetooth remote. Records local 1080p30 video in segmented chunks, captures pop-free 48 kHz master audio via native macOS CoreAudio / AVAudioEngine, applies non-destructive voice cleanup, transfers and stitches into full.mov automatically, and cleans up temp chunks. Live at https://github.com/RatulMehta/multicam-phone-studio.
 - In progress: a design → user-stories agent that turns design files into structured, testable user stories; and a multi-agent orchestration tool for project delivery.
 
 ## Off the clock

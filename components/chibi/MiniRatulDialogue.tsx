@@ -2,24 +2,16 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   GUIDE_NAME,
   getGuideReply,
-  guideChat,
   guideChoices,
   type GuideChoiceId,
   type GuideReply,
 } from "@/data/guideScripts";
 
 const CHARS_PER_SECOND = 30;
-/** Chat context sent to /api/ask: the last N question/answer pairs. */
-const MAX_TURNS = 6;
-const MAX_ASSISTANT_CHARS = 600;
-
-type ChatMsg = { role: "user" | "assistant"; content: string };
-/** Kept for the page session so reopening the box keeps the conversation's context. Only mutated in handlers. */
-let chatHistory: ChatMsg[] = [];
 
 type Props = {
   /** Reply shown when the box opens (greeting, résumé note…). Remount (key) to restart. */
@@ -51,12 +43,6 @@ export function MiniRatulDialogue({
   const [reply, setReply] = useState<GuideReply>(initialReply);
   const [lineIdx, setLineIdx] = useState(0);
   const [shown, setShown] = useState(0);
-  const [question, setQuestion] = useState("");
-  const [pending, setPending] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const inputId = useId();
-  const counterId = useId();
 
   const line = reply.lines[lineIdx] ?? "";
   // code points, so emoji never get split mid-surrogate
@@ -65,7 +51,7 @@ export function MiniRatulDialogue({
   const visible = reducedMotion ? total : Math.min(shown, total);
   const typing = visible < total;
   const isLast = lineIdx >= reply.lines.length - 1;
-  const showChoices = !typing && isLast && !reply.ends && !pending;
+  const showChoices = !typing && isLast && !reply.ends;
 
   /* typewriter: ~30 chars/s */
   useEffect(() => {
@@ -77,9 +63,6 @@ export function MiniRatulDialogue({
   useEffect(() => onTypingChange(typing), [typing, onTypingChange]);
   useEffect(() => () => onTypingChange(false), [onTypingChange]);
   useEffect(() => onAnnounce(line), [line, onAnnounce]);
-
-  /* cancel an in-flight question if the box closes */
-  useEffect(() => () => abortRef.current?.abort(), []);
 
   /* focus the box on open so Enter/Space work immediately */
   useEffect(() => {
@@ -128,52 +111,6 @@ export function MiniRatulDialogue({
     setLineIdx(0);
     setShown(0);
     boxRef.current?.focus({ preventScroll: true });
-  };
-
-  const say = (lines: string[]) => {
-    setReply({ lines });
-    setLineIdx(0);
-    setShown(0);
-  };
-
-  /** Free-text question → /api/ask; the answer is typed out like any other line. */
-  const ask = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const q = question.trim().slice(0, guideChat.maxChars);
-    if (!q || pending) return;
-    setQuestion("");
-    setPending(true);
-    say([guideChat.thinking]);
-
-    // history is whole pairs, so [...pairs, question] is odd-length: slicing keeps it starting with "user"
-    const messages: ChatMsg[] = [...chatHistory, { role: "user" as const, content: q }].slice(-(MAX_TURNS * 2 - 1));
-    abortRef.current?.abort();
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-
-    let answer: string = guideChat.networkError;
-    try {
-      const res = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages }),
-        signal: ctrl.signal,
-      });
-      const data: unknown = await res.json().catch(() => null);
-      const got = data && typeof data === "object" ? (data as { answer?: unknown; offline?: unknown }) : null;
-      if (typeof got?.answer === "string" && got.answer.trim()) answer = got.answer.trim();
-      if (res.ok && got?.offline !== true && answer !== guideChat.networkError) {
-        chatHistory = [...messages, { role: "assistant" as const, content: answer.slice(0, MAX_ASSISTANT_CHARS) }].slice(
-          -(MAX_TURNS * 2),
-        );
-      }
-    } catch {
-      if (ctrl.signal.aborted) return; // box closed mid-question
-    }
-    if (abortRef.current === ctrl) abortRef.current = null;
-    setPending(false);
-    say([answer]);
-    inputRef.current?.focus({ preventScroll: true });
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -288,45 +225,6 @@ export function MiniRatulDialogue({
               ))}
             </ul>
           </div>
-        )}
-
-        {!reply.ends && (
-          <form onSubmit={ask} className="mt-3 flex items-center gap-2 border-t border-line pt-3">
-            <label htmlFor={inputId} className="sr-only">
-              {guideChat.label}
-            </label>
-            <input
-              ref={inputRef}
-              id={inputId}
-              type="text"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value.slice(0, guideChat.maxChars))}
-              maxLength={guideChat.maxChars}
-              placeholder={guideChat.placeholder}
-              readOnly={pending}
-              aria-busy={pending}
-              aria-describedby={question.length >= guideChat.counterFrom ? counterId : undefined}
-              autoComplete="off"
-              enterKeyHint="send"
-              className="min-w-0 flex-1 rounded-full border border-line bg-paper px-3 py-2 text-[12.5px] text-ink placeholder:text-ink-ghost focus-visible:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-            />
-            {question.length >= guideChat.counterFrom && (
-              <span
-                id={counterId}
-                className={`shrink-0 text-[11px] tabular-nums ${question.length >= guideChat.maxChars ? "text-kurta" : "text-ink-ghost"}`}
-              >
-                {question.length}/{guideChat.maxChars}
-              </span>
-            )}
-            <button
-              type="submit"
-              disabled={pending || !question.trim()}
-              aria-label="Send question"
-              className="shrink-0 rounded-full bg-ink px-3 py-2 text-[12px] leading-none text-paper transition-opacity disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            >
-              {pending ? "…" : "send"}
-            </button>
-          </form>
         )}
       </div>
     </motion.div>
