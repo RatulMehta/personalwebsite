@@ -26,6 +26,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://ratulmehta.com"),
   title: { default: title, template: "%s · Ratul Mehta" },
   description,
+  icons: {
+    icon: [{ url: "/favicon.svg?v=2", type: "image/svg+xml" }],
+    shortcut: "/favicon.svg?v=2",
+    apple: "/favicon.svg?v=2",
+  },
   openGraph: {
     title,
     description,
